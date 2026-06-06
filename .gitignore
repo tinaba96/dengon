@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.dengon/
+*.log
+.DS_Store
+
+# OMC internal state
+.omc/
+event.json
