@@ -1,111 +1,113 @@
-# 📮 dengon（伝言）
+# 📮 dengon
 
-> 一度書けば、国内外へ。AI が日本語と英語で同時に書き上げ、複数のブログへ下書き投稿するクロスポスト CLI。
+> Write once, post everywhere. dengon turns your tech-event notes into polished blog posts in Japanese **and** English with AI, then cross-posts them to multiple blogging platforms.
 
 [![npm](https://img.shields.io/badge/npm-dengon-cb3837)](https://www.npmjs.com/package/dengon)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-3c873a)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-ESM-3178c6)](https://www.typescriptlang.org/)
 
-## これは何？
+> **dengon** (伝言) is Japanese for *"a message you pass along."* That's the whole idea: you hand it your experience, it carries the word to the world.
 
-**dengon** は、技術イベント（カンファレンス・勉強会・ハッカソンなど）の参加レポートを書くための CLI ツールです。
-イベントの情報とあなたの感想を渡すだけで、Claude が **日本語と英語のブログ記事を同時に生成**し、
-**Qiita** と **dev.to** へ自動で投稿します。デフォルトは下書き（draft）なので、安心して使えます。
+## What is this?
 
-「いい勉強会だったな。レポート書きたいけど、日本語と英語の両方は面倒…」を、`dengon post` の一行で解決します。
+**dengon** is a CLI for writing recaps of tech events — conferences, meetups, hackathons, workshops.
 
-## 特徴
+Give it the event details and your impressions, and Claude writes **a Japanese post and an English post at the same time**, then publishes them to **Qiita** and **dev.to** for you. Everything goes out as a **draft by default**, so nothing is published until you say so.
 
-- 🌏 **一度書けば国内外へ** — ひとつのイベント情報から、国内向け・海外向けの記事を同時に展開
-- 🤖 **AI で JP・EN 同時生成** — Claude が各言語でネイティブな技術ブログを執筆
-- 🛟 **draft デフォルトで安全** — 既定では下書き投稿。`--publish` で初めて公開
-- 🧩 **プラグイン型アダプタ** — プラットフォームごとのアダプタを追加するだけで投稿先を拡張可能
+"Great meetup — I'd love to write it up, but doing it in both Japanese and English is a pain…" → solved in one line: `dengon post`.
 
-## 対応プラットフォーム
+## Features
 
-| プラットフォーム | 対応言語 | 状態 |
+- 🌏 **Write once, reach everywhere** — one set of event notes becomes posts tailored for both domestic and international audiences.
+- 🤖 **Bilingual AI generation** — Claude writes native-quality tech posts in each language.
+- 🛟 **Draft-first, safe by default** — posts are drafts until you pass `--publish`.
+- 🧩 **Pluggable adapters** — add a platform by writing one adapter; nothing else changes.
+
+## Supported platforms
+
+| Platform | Language | Status |
 | --- | --- | --- |
-| Qiita | 日本語 | ✅ 対応済み |
-| dev.to | 英語 | ✅ 対応済み |
-| Zenn / はてなブログ / Hashnode / WordPress | — | 🚧 予定 |
-| note / Medium | — | ⏳ 検討中 |
+| Qiita | Japanese | ✅ Supported |
+| dev.to | English | ✅ Supported |
+| Zenn / Hatena Blog / Hashnode / WordPress | — | 🚧 Planned |
+| note / Medium | — | ⏳ Under consideration |
 
-## クイックスタート
+## Quick start
 
 ```bash
-# 1. インストール
+# 1. Install
 npm install -g dengon
 
-# 2. API キーを設定（.env または環境変数）
+# 2. Configure API keys (.env or environment variables)
 cp .env.example .env
 #   ANTHROPIC_API_KEY=...
 #   QIITA_TOKEN=...
 #   DEVTO_API_KEY=...
 
-# 3. イベント情報を対話的に作成
+# 3. Describe your event interactively
 dengon init
 
-# 4. まずは下書きをプレビュー（ネットワークに触れません）
+# 4. Preview the drafts first (never touches the network)
 dengon post --dry-run
 
-# 5. 下書きとして投稿
+# 5. Publish as drafts
 dengon post
 
-# 6. 公開する場合
+# 6. Publish live
 dengon post --publish
 ```
 
-## 設定
+## Configuration
 
-| 環境変数 | 用途 |
+| Environment variable | Purpose |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | 記事生成に使う Claude API キー |
-| `QIITA_TOKEN` | Qiita への投稿トークン |
-| `DEVTO_API_KEY` | dev.to への投稿 API キー |
-| `DENGON_MODEL` | 使用する Claude モデル（既定: `claude-opus-4-8`） |
+| `ANTHROPIC_API_KEY` | Claude API key used to generate posts |
+| `QIITA_TOKEN` | Token for publishing to Qiita |
+| `DEVTO_API_KEY` | API key for publishing to dev.to |
+| `DENGON_MODEL` | Claude model to use (default: `claude-opus-4-8`) |
 
-環境変数のほか、`~/.config/dengon/config.json` でも設定できます（`defaultPlatforms`・`canonicalPlatform` など）。
+In addition to environment variables, you can configure dengon via `~/.config/dengon/config.json` (e.g. `defaultPlatforms`, `canonicalPlatform`).
 
-### `dengon post` のフラグ
+### `dengon post` flags
 
-| フラグ | 説明 |
+| Flag | Description |
 | --- | --- |
-| `--dry-run` | 生成・整形して表示するだけ。プラットフォーム API は呼びません |
-| `--publish` | 下書きではなく公開として投稿（既定は下書き） |
-| `--platforms <list>` | 投稿先をカンマ区切りで指定（既定: `qiita,devto`） |
-| `--lang <ja\|en\|both>` | 生成する言語（既定: `both`） |
+| `--dry-run` | Generate and render only, then print. Never calls platform APIs. |
+| `--publish` | Publish live instead of as a draft (drafts are the default). |
+| `--platforms <list>` | Comma-separated target platforms (default: `qiita,devto`). |
+| `--lang <ja\|en\|both>` | Language(s) to generate (default: `both`). |
 
-## アーキテクチャ
+## Architecture
 
 ```
 src/
-  index.ts          エントリポイント
-  cli/              commander による CLI（init / post）
+  index.ts          Entry point
+  cli/              commander-based CLI (init / post)
   core/
-    types.ts        ドメイン型
-    config.ts       環境変数 + 設定ファイルの読み込み（zod）
-    generator.ts    Claude による記事生成
-    transformer.ts  プラットフォーム別の整形
-    publisher.ts    生成 → 整形 → 投稿のオーケストレーション
-    state.ts        ./.dengon/state.json による投稿状態の保存
+    types.ts        Domain types
+    config.ts       Loads env vars + config file (zod)
+    generator.ts    Article generation via Claude
+    transformer.ts  Per-platform formatting
+    publisher.ts    Orchestrates generate -> render -> publish
+    state.ts        Persists publish state in ./.dengon/state.json
   adapters/
-    index.ts        アダプタレジストリ
-    qiita.ts        Qiita アダプタ（日本語）
-    devto.ts        dev.to アダプタ（英語）
+    index.ts        Adapter registry
+    qiita.ts        Qiita adapter (Japanese)
+    devto.ts        dev.to adapter (English)
   util/
-    logger.ts       ログ用ヘルパー
+    logger.ts       Logging helpers
 ```
 
-新しいプラットフォームへの対応は、`PlatformAdapter` を実装して `adapters/index.ts` に登録するだけです。
+To support a new platform, implement `PlatformAdapter` and register it in `adapters/index.ts` — that's it.
 
-## ロードマップ
+## Roadmap
 
-- **Phase 1（現在）** — Qiita・dev.to への JP/EN クロスポスト、draft デフォルト
-- **Phase 2** — Zenn・はてなブログ対応、画像アップロード、`canonical_url` 連携の強化
-- **Phase 3** — 既存記事の更新（idempotent update）、テンプレート / トーン設定
-- **Phase 4** — Hashnode・WordPress・note・Medium、スケジュール投稿
+- **Phase 1 (current)** — JP/EN cross-posting to Qiita and dev.to, draft by default.
+- **Phase 2** — Zenn and Hatena Blog support, image uploads, richer `canonical_url` handling.
+- **Phase 3** — Updating existing posts (idempotent updates), templates / tone settings.
+- **Phase 4** — Hashnode, WordPress, note, Medium, and scheduled publishing.
 
-## ライセンス
+## License
 
 [MIT](./LICENSE) © 2026 tinaba96

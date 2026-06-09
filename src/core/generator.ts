@@ -9,7 +9,7 @@ function getModel(): string {
 }
 
 const LANG_LABEL: Record<Lang, string> = {
-  ja: "Japanese (日本語)",
+  ja: "Japanese",
   en: "English",
 };
 
